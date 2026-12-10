@@ -34,10 +34,17 @@ An interactive **Streamlit-based market analysis dashboard** built with Python. 
 - Displays a next-step estimate and recursive 7- and 30-business-day forecast visualizations.
 - Uses a 100-observation input window in the prediction workflow.
 
-### 📰 News and asset comparison
-- Retrieves market-related headlines through Google News RSS.
-- Compares two selected assets using normalized price charts and summary values.
-- Provides a raw market-data table and CSV download.
+### 📰 Market news
+- Search Google News RSS headlines using a stock symbol (for example, RELIANCE, TCS, INFY, or HDFCBANK).
+- Display up to 10 latest matching articles.
+- Show each article's headline, publisher, publication date, and available summary.
+- Open the original story using the article's **Read Full Article** link.
+- Handle empty feeds and feed-loading errors with user-facing status messages.
+
+### 🔍 Asset comparison and data export
+- Compare two selected assets using normalized price charts and summary values.
+- View the underlying market-data table.
+- Download market data as a CSV file.
 
 ## 🧰 Technology stack
 
@@ -54,7 +61,7 @@ An interactive **Streamlit-based market analysis dashboard** built with Python. 
 
 ## 🏗️ Application architecture
 
-The application is organized around a Streamlit interface. Market data is retrieved through yfinance, processed with Pandas and NumPy, and presented through Plotly charts and dashboard components. Technical indicators are calculated from the price series. The prediction workflow loads the saved Keras model and prepares a rolling input sequence. News headlines are retrieved separately through an RSS feed.
+The application is organized around a Streamlit interface. Market data is retrieved through yfinance, processed with Pandas and NumPy, and presented through Plotly charts and dashboard components. Technical indicators are calculated from the price series. The prediction workflow loads the saved Keras model and prepares a rolling input sequence. The news page uses a separate helper to retrieve Google News RSS results and presents article details and source links.
 
 ```mermaid
 flowchart TD
@@ -66,7 +73,7 @@ flowchart TD
     F --> G[Technical indicators]
     F --> H[Plotly visualizations]
     D --> I[Forecast outputs]
-    E --> J[News feed]
+    E --> J[News helper: feedparser]
     G --> B
     H --> B
     I --> B
@@ -85,12 +92,12 @@ stock-market-prediction/
 ├── pages/
 │   ├── 1_Dashboard.py           # Dashboard page
 │   ├── 2_Predictions.py         # Prediction page
-│   └── 3_News.py                # News page
+│   └── 3_News.py                # Market news search and article cards
 ├── src/
 │   ├── charts.py                # Chart helper
 │   ├── data_loader.py           # Market-data loader
 │   ├── indicators.py            # Indicator calculations
-│   ├── news.py                  # News helper
+│   ├── news.py                  # Google News RSS helper
 │   └── predictor.py             # LSTM prediction helper
 ├── .streamlit/
 │   └── config.toml              # Streamlit configuration
