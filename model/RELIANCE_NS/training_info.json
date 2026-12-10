@@ -1,0 +1,13 @@
+{
+    "ticker": "RELIANCE.NS",
+    "sequence_length": 100,
+    "training_rows": 1976,
+    "testing_rows": 495,
+    "epochs_completed": 21,
+    "mae": 35.849266052246094,
+    "rmse": 43.322074327338456,
+    "data_start": "2016-12-12 00:00:00",
+    "data_end": "2026-12-10 00:00:00",
+    "test_start_date": "2024-12-11 00:00:00",
+    "test_end_date": "2026-12-10 00:00:00"
+}

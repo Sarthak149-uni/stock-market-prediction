@@ -429,6 +429,31 @@ st.markdown("""
     #MainMenu {visibility: hidden;}
     footer {visibility: hidden;}
     header {visibility: hidden;}
+
+    /* Main navigation tabs */
+.stTabs [data-baseweb="tab-list"] {
+    gap: 8px !important;
+    border-bottom: 1px solid #252a3a !important;
+}
+
+.stTabs [data-baseweb="tab"] {
+    border: none !important;
+    border-radius: 6px 6px 0 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+.stTabs [data-baseweb="tab"]:hover {
+    background: rgba(139, 92, 246, 0.10) !important;
+}
+
+.stTabs [data-baseweb="tab-highlight"] {
+    background-color: #8b5cf6 !important;
+}
+
+.stTabs [data-baseweb="tab-border"] {
+    background: transparent !important;
+}
 </style>
 """, unsafe_allow_html=True)
 
@@ -720,29 +745,101 @@ if data.empty:
     st.stop()
 
 
+
+
 # ======================================================
 # COMPUTE LIVE METRICS
 # ======================================================
 
 close_arr = np.array(data["Close"]).flatten()
+
 latest_price = float(close_arr[-1])
-prev_price = float(close_arr[-2]) if len(close_arr) > 1 else latest_price
+
+# Get the latest available trading date in the selected chart data
+latest_date = pd.Timestamp(data.index[-1]).date()
+
+# Fetch daily historical data to get the previous trading day's close
+try:
+    daily_history = yf.download(
+        ticker,
+        period="10d",
+        interval="1d",
+        auto_adjust=True,
+        progress=False
+    )
+
+    if isinstance(daily_history.columns, pd.MultiIndex):
+        daily_history.columns = daily_history.columns.get_level_values(0)
+
+    if not daily_history.empty and "Close" in daily_history.columns:
+
+        # Keep only trading sessions before the latest chart date
+        daily_history = daily_history[
+            [pd.Timestamp(d).date() < latest_date
+             for d in daily_history.index]
+        ]
+
+        if not daily_history.empty:
+            prev_price = float(daily_history["Close"].iloc[-1])
+        else:
+            prev_price = latest_price
+    else:
+        prev_price = latest_price
+
+except Exception:
+    prev_price = latest_price
+
+# Calculate change against previous trading day's close
 price_change = latest_price - prev_price
-pct_change = (price_change / prev_price) * 100 if prev_price != 0 else 0
 
-day_high = float(np.array(data["High"]).flatten()[-1])
-day_low = float(np.array(data["Low"]).flatten()[-1])
-day_open = float(np.array(data["Open"]).flatten()[0])  # First candle open = session open
+pct_change = (
+    (price_change / prev_price) * 100
+    if prev_price != 0 else 0
+)
 
-session_high = float(np.array(data["High"]).flatten().max())
-session_low = float(np.array(data["Low"]).flatten().min())
+# Use the latest trading session for intraday metrics
+intraday_intervals = ["1m", "2m", "5m", "15m", "30m", "1h"]
 
-vol_arr = np.array(data["Volume"]).flatten() if "Volume" in data.columns else None
-volume = float(vol_arr.sum()) if vol_arr is not None else 0  # Total session volume
-last_vol = float(vol_arr[-1]) if vol_arr is not None and len(vol_arr) > 0 else 0
+if interval in intraday_intervals:
+    session_data = data[
+        [pd.Timestamp(d).date() == latest_date for d in data.index]
+    ]
+else:
+    session_data = data.tail(1)
 
-display_name = ticker.replace(".NS", "").replace(".BO", "").replace("-USD", "")
+if session_data.empty:
+    session_data = data.tail(1)
+
+day_open = float(session_data["Open"].iloc[0])
+day_high = float(session_data["High"].max())
+day_low = float(session_data["Low"].min())
+
+session_high = day_high
+session_low = day_low
+
+vol_arr = (
+    np.array(session_data["Volume"]).flatten()
+    if "Volume" in session_data.columns
+    else None
+)
+
+volume = float(vol_arr.sum()) if vol_arr is not None else 0
+
+last_vol = (
+    float(vol_arr[-1])
+    if vol_arr is not None and len(vol_arr) > 0
+    else 0
+)
+
+display_name = (
+    ticker.replace(".NS", "")
+          .replace(".BO", "")
+          .replace("-USD", "")
+)
+
 is_up = price_change >= 0
+
+
 
 
 # ======================================================
@@ -790,12 +887,47 @@ open_change = ((latest_price - day_open) / day_open) * 100 if day_open != 0 else
 spread = session_high - session_low
 spread_pct = (spread / session_low) * 100 if session_low != 0 else 0
 
-# VWAP (if volume available)
-if vol_arr is not None and volume > 0:
-    typical = (np.array(data["High"]).flatten() + np.array(data["Low"]).flatten() + close_arr) / 3
-    vwap = float(np.sum(typical * vol_arr) / np.sum(vol_arr))
+
+# ======================================================
+# CONSISTENT VWAP CALCULATION
+# ======================================================
+
+high_arr = np.asarray(data["High"], dtype=float).flatten()
+low_arr = np.asarray(data["Low"], dtype=float).flatten()
+close_arr = np.asarray(data["Close"], dtype=float).flatten()
+volumes = np.asarray(data["Volume"], dtype=float).flatten()
+
+# Calculate typical price
+typical_p = (high_arr + low_arr + close_arr) / 3
+
+# Validate data
+valid = (
+    np.isfinite(typical_p)
+    & np.isfinite(volumes)
+    & (volumes > 0)
+)
+
+# Calculate cumulative VWAP
+running_vwap = np.full(len(data), np.nan)
+
+if np.any(valid):
+    valid_prices = typical_p[valid]
+    valid_volumes = volumes[valid]
+
+    cumulative_volume = np.cumsum(valid_volumes)
+
+    valid_vwap = (
+        np.cumsum(valid_prices * valid_volumes)
+        / cumulative_volume
+    )
+
+    running_vwap[valid] = valid_vwap
+
+    # Latest session VWAP
+    vwap = float(valid_vwap[-1])
 else:
     vwap = latest_price
+
 
 metrics = [
     ("Open", fmt_price(day_open, currency), None),
@@ -865,16 +997,63 @@ with tab1:
             fill="tozeroy", fillcolor="rgba(108,99,255,0.12)", name="Close"
         ), row=1, col=1)
 
-    # VWAP line on chart
-    if vol_arr is not None and volume > 0:
-        typical_p = (np.array(data["High"]).flatten() + np.array(data["Low"]).flatten() + close_arr) / 3
-        cumvol = np.cumsum(vol_arr)
-        running_vwap = np.cumsum(typical_p * vol_arr) / np.where(cumvol == 0, 1, cumvol)
-        fig.add_trace(go.Scatter(
-            x=data.index, y=running_vwap, mode="lines",
-            line=dict(color="#f59e0b", width=1.5, dash="dot"),
-            name="VWAP", opacity=0.7
-        ), row=1, col=1)
+
+# ======================================================
+# PREVIOUS TRADING DAY CLOSE REFERENCE LINE
+# ======================================================
+
+fig.add_hline(
+    y=prev_price,
+    line_dash="dash",
+    line_color="#38bdf8",
+    line_width=1.5,
+    opacity=0.85,
+    annotation_text=f"Previous Close: {fmt_price(prev_price, currency)}",
+    annotation_position="top left",
+    annotation_font_color="#38bdf8",
+    row=1,
+    col=1
+)
+
+
+   # VWAP line on chart
+if vol_arr is not None and len(vol_arr) > 0:
+    typical_p = (
+        np.asarray(data["High"], dtype=float).flatten()
+        + np.asarray(data["Low"], dtype=float).flatten()
+        + close_arr
+    ) / 3
+
+    volumes = np.asarray(vol_arr, dtype=float).flatten()
+
+    # Ensure arrays have matching lengths
+    n = min(len(typical_p), len(volumes))
+    typical_p = typical_p[:n]
+    volumes = volumes[:n]
+
+    
+# ======================================================
+# VWAP LINE ON CHART
+# ======================================================
+
+if np.any(valid):
+    fig.add_trace(
+        go.Scatter(
+            x=data.index[valid],
+            y=running_vwap[valid],
+            mode="lines",
+            line=dict(
+                color="#f59e0b",
+                width=1.5,
+                dash="dot"
+            ),
+            name="VWAP",
+            opacity=0.85
+        ),
+        row=1,
+        col=1
+    )
+
 
     # Volume bars
     if "Volume" in data.columns:
