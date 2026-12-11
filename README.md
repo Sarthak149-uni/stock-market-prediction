@@ -1,119 +1,116 @@
 # 📈 AI Stock & Crypto Market Analysis Platform
 
-An interactive **Streamlit-based market analysis dashboard** built with Python. It brings together market data, interactive charts, technical indicators, experimental LSTM forecasting, asset comparison, and financial-news headlines in a dark trading-terminal interface.
-
-> **Project status:** Personal learning and portfolio project. Market data availability depends on Yahoo Finance and its data coverage. Model forecasts are experimental outputs—not investment recommendations.
+A Python and Streamlit application for exploring market data, technical indicators, experimental LSTM forecasts, asset comparisons, and financial news. The project includes a live dashboard and dedicated pages for stock analysis, model predictions, and news.
 
 <p align="center">
-  <img src="assets/logo.png" alt="AI Stock and Crypto Market Analysis Platform logo" width="110" />
+  <a href="https://stock-market-prediction-4yjnxbzearyzniyzt3hdkz.streamlit.app/"><strong>🚀 Open Live Demo</strong></a>
 </p>
 
-## ✨ Key features
+> **Important:** This is an educational and portfolio project. Forecasts are experimental model estimates, not guaranteed future prices or investment recommendations. Market data and news availability depend on third-party services.
+
+## ✨ Features
 
 ### 📊 Market dashboard
-- Explore supported NSE, BSE, US equity, index, and cryptocurrency symbols.
-- Search for an asset using its ticker symbol.
-- View market summaries, latest available prices, and price changes.
-- Select supported historical or intraday intervals and date ranges.
-- Enable periodic dashboard refresh.
+- Explore supported NSE, BSE, US equity, index, and cryptocurrency symbols through the main Streamlit dashboard.
+- View market summaries, price movements, and interactive charts.
+- Use chart views, market data tables, and CSV export where available.
+- Compare selected assets using normalized price charts.
 
-### 📉 Interactive charts
-- Candlestick, line, and area chart views.
-- Volume visualization and VWAP overlay when the required data is available.
-- Interactive Plotly charts for exploring price movements.
+### 📈 Technical analysis
+- Candlestick and volume visualizations.
+- Moving averages (including MA50 and MA100 on the dedicated dashboard).
+- RSI-based momentum analysis.
+- Additional indicators and visualizations available in the main dashboard.
 
-### 📐 Technical indicators
-- Moving averages: MA50, MA100, and MA200.
-- Relative Strength Index (RSI, 14-period).
-- MACD (12, 26, 9), including signal line and histogram.
-- Bollinger Bands (20-period SMA with two standard deviations).
+### 🤖 LSTM stock predictions
+- Dedicated prediction page for ticker-specific LSTM models.
+- Generate experimental 7-trading-day or 30-trading-day forecasts.
+- View latest closing price, forecast estimate, and estimated change.
+- Compare historical actual and predicted prices.
+- Review test MAE, RMSE, test observations, and model training information.
+- Uses a 100-observation input sequence and recursively predicts future values.
 
-### 🤖 Experimental LSTM forecasting
-- Loads a saved TensorFlow/Keras model from `model/stock_lstm_model.keras`.
-- Compares model outputs with historical observations.
-- Displays a next-step estimate and recursive 7- and 30-business-day forecast visualizations.
-- Uses a 100-observation input window in the prediction workflow.
+**Currently included trained ticker models:** `RELIANCE.NS` and `TCS.NS`.
 
 ### 📰 Market news
-- Search Google News RSS headlines using a stock symbol (for example, RELIANCE, TCS, INFY, or HDFCBANK).
-- Display up to 10 latest matching articles.
-- Show each article's headline, publisher, publication date, and available summary.
-- Open the original story using the article's **Read Full Article** link.
-- Handle empty feeds and feed-loading errors with user-facing status messages.
-
-### 🔍 Asset comparison and data export
-- Compare two selected assets using normalized price charts and summary values.
-- View the underlying market-data table.
-- Download market data as a CSV file.
+- Search stock-related headlines through Google News RSS.
+- View article headlines, publisher, publication date, and available summaries.
+- Open the original article from the news page.
 
 ## 🧰 Technology stack
 
 | Area | Technologies |
 |---|---|
-| Application / UI | Python, Streamlit, custom CSS |
-| Market data | yfinance (Yahoo Finance data) |
+| Application | Python, Streamlit |
+| Market data | yfinance |
 | Data processing | Pandas, NumPy |
 | Visualization | Plotly, Matplotlib |
 | Machine learning | TensorFlow, Keras, LSTM |
-| Preprocessing | scikit-learn, MinMaxScaler |
-| News feed | feedparser, Google News RSS |
-| Auto-refresh | streamlit-autorefresh |
+| Preprocessing and evaluation | scikit-learn, MinMaxScaler |
+| Model persistence | Keras model files, joblib, JSON |
+| News | feedparser, Google News RSS |
 
-## 🏗️ Application architecture
-
-The application is organized around a Streamlit interface. Market data is retrieved through yfinance, processed with Pandas and NumPy, and presented through Plotly charts and dashboard components. Technical indicators are calculated from the price series. The prediction workflow loads the saved Keras model and prepares a rolling input sequence. The news page uses a separate helper to retrieve Google News RSS results and presents article details and source links.
+## 🏗️ Architecture
 
 ```mermaid
 flowchart TD
-    A[User] --> B[Streamlit dashboard]
-    B --> C[Market data: yfinance]
-    B --> D[Saved LSTM model]
-    B --> E[Google News RSS]
-    C --> F[Pandas and NumPy processing]
-    F --> G[Technical indicators]
-    F --> H[Plotly visualizations]
-    D --> I[Forecast outputs]
-    E --> J[News helper: feedparser]
-    G --> B
-    H --> B
-    I --> B
-    J --> B
+    U[User] --> UI[Streamlit application]
+    UI --> DASH[Dashboard and analysis pages]
+    UI --> PRED[Prediction page]
+    UI --> NEWS[News page]
+    DASH --> YF[yfinance market data]
+    YF --> PROC[Pandas and NumPy processing]
+    PROC --> IND[Technical indicators]
+    PROC --> CHART[Plotly charts and tables]
+    PRED --> MM[Model manager]
+    MM --> MODEL[Per-ticker Keras model]
+    MM --> SCALER[Matching scaler and training metadata]
+    MODEL --> FORECAST[LSTM forecasts and historical predictions]
+    NEWS --> RSS[Google News RSS via feedparser]
 ```
 
 ## 📁 Repository structure
 
 ```text
 stock-market-prediction/
-├── app.py                       # Main Streamlit application
+├── app.py
 ├── assets/
-│   └── logo.png                 # Application logo
+│   └── logo.png
 ├── model/
-│   └── stock_lstm_model.keras   # Saved Keras model
+│   ├── RELIANCE_NS/
+│   │   ├── stock_lstm_model.keras
+│   │   ├── scaler.pkl
+│   │   └── training_info.json
+│   └── TCS_NS/
+│       ├── stock_lstm_model.keras
+│       ├── scaler.pkl
+│       └── training_info.json
 ├── pages/
-│   ├── 1_Dashboard.py           # Dashboard page
-│   ├── 2_Predictions.py         # Prediction page
-│   └── 3_News.py                # Market news search and article cards
+│   ├── 1_Dashboard.py
+│   ├── 2_Predictions.py
+│   └── 3_News.py
 ├── src/
-│   ├── charts.py                # Chart helper
-│   ├── data_loader.py           # Market-data loader
-│   ├── indicators.py            # Indicator calculations
-│   ├── news.py                  # Google News RSS helper
-│   └── predictor.py             # LSTM prediction helper
+│   ├── charts.py
+│   ├── data_loader.py
+│   ├── indicators.py
+│   ├── model_manager.py
+│   ├── news.py
+│   └── predictor.py
 ├── .streamlit/
-│   └── config.toml              # Streamlit configuration
+│   └── config.toml
 ├── .gitignore
-├── .python-version              # Python runtime version
-├── requirements.txt             # Python dependencies
-├── train_model.py               # Model training script
+├── .python-version
+├── requirements.txt
+├── train_model.py
 └── README.md
 ```
 
-## 🚀 Getting started
+## 🚀 Run locally
 
 ### Prerequisites
-- Python 3.10 (the repository includes a `.python-version` file specifying the runtime).
+- Python 3.10 (the repository's `.python-version` specifies this runtime).
 - Git.
-- Internet access for retrieving market data and news.
+- Internet access for market data and news retrieval.
 
 ### 1. Clone the repository
 
@@ -124,19 +121,15 @@ cd stock-market-prediction
 
 ### 2. Create and activate a virtual environment
 
-**Windows — PowerShell**
+**Windows PowerShell**
+
 ```powershell
 py -3.10 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
 
-**Windows — Command Prompt**
-```cmd
-py -3.10 -m venv .venv
-.venv\Scripts\activate.bat
-```
-
 **macOS / Linux**
+
 ```bash
 python3.10 -m venv .venv
 source .venv/bin/activate
@@ -149,58 +142,80 @@ python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-### 4. Run the dashboard
+### 4. Start Streamlit
 
 ```bash
 streamlit run app.py
 ```
 
-Open the local URL printed in the terminal (commonly `http://localhost:8501`).
+Open the local URL printed in the terminal, usually `http://localhost:8501`.
 
-## 🧠 Model training
+## 🧠 Train a ticker-specific model
 
-The repository includes `train_model.py`. The training script downloads historical AAPL closing-price data using yfinance, scales the series, trains an LSTM network, and saves the model to:
+The training script downloads approximately ten years of daily closing-price history for the ticker, fits a MinMaxScaler on the training portion, trains an LSTM model, evaluates it on a chronological holdout set, and saves the model artifacts in a ticker-specific folder.
 
-```text
-model/stock_lstm_model.keras
-```
-
-To train the model again:
+For example, to train or retrain TCS:
 
 ```bash
-python train_model.py
+python train_model.py TCS.NS --retrain
 ```
 
-The `model/` directory must exist before saving the trained model. The repository includes a saved model, so retraining is optional when that file is present.
+For Reliance:
+
+```bash
+python train_model.py RELIANCE.NS --retrain
+```
+
+Each ticker's folder contains:
+
+- `stock_lstm_model.keras` — trained Keras model.
+- `scaler.pkl` — scaler fitted for that model.
+- `training_info.json` — training dates, sample counts, and evaluation metadata.
+
+The prediction page expects the model, scaler, and metadata to match. If you retrain a ticker, keep and commit all three artifacts together. Training can take time and requires access to market data and sufficient compute resources.
 
 ## ☁️ Deployment
 
-The project can be deployed as a Streamlit application using [Streamlit Community Cloud](https://share.streamlit.io/).
+The live application is hosted on [Streamlit Community Cloud](https://share.streamlit.io/).
 
-1. Push the repository to GitHub.
-2. Sign in to Streamlit Community Cloud using GitHub.
-3. Create a new app and select this repository and the `main` branch.
-4. Set the main file path to `app.py`.
-5. Deploy and review the build logs if installation or startup fails.
+**Live demo:** https://stock-market-prediction-4yjnxbzearyzniyzt3hdkz.streamlit.app/
 
-Use the Python version specified by `.python-version`. TensorFlow can make cloud installation larger and slower than a typical Streamlit application, so check the deployment logs and available resources if deployment fails.
+To deploy your own copy:
+1. Fork or clone this repository to your GitHub account.
+2. Connect the repository to Streamlit Community Cloud.
+3. Select the `main` branch and `app.py` as the main file.
+4. Deploy and review the application logs if dependency installation or startup fails.
 
-## ⚠️ Important considerations
+The repository specifies Python 3.10. TensorFlow is a relatively large dependency; deployment resource limits and dependency compatibility should be checked in the cloud build logs.
 
-- **Educational use only:** Forecasts are experimental model outputs. They are not guaranteed to be accurate and are not financial advice.
-- **Model generalization:** The included training script trains on AAPL historical closing prices. Applying the resulting model workflow to other symbols or asset classes does not mean it has been validated for them.
-- **Market-data availability:** Historical and intraday data depend on Yahoo Finance/yfinance coverage, intervals, and service availability. Data may be delayed or incomplete.
-- **News availability:** Headlines depend on the Google News RSS feed and may vary in availability, relevance, and publication time.
-- **No trading execution:** This project is an analysis and visualization dashboard. It does not connect to a brokerage account or place trades.
+## 🧪 Validation status
 
-## 🔭 Potential improvements
+The deployed application has been manually checked for the following flows:
 
-- Add a documented train/validation/test split and report MAE, RMSE, and MAPE.
-- Evaluate and validate forecasting models separately for different assets and markets.
-- Add automated tests for data loading, indicator calculations, and prediction preprocessing.
-- Add screenshots or a short demonstration recording of the running application.
-- Improve handling of invalid symbols, empty datasets, API throttling, and model-loading failures.
-- Add model metadata and a reproducible training configuration.
+- Dashboard loads and displays market analysis.
+- Prediction page generates 7-day and 30-day forecasts for the included ticker models.
+- Historical prediction chart and model evaluation metrics are displayed.
+- News page loads and displays search results.
+
+This is a manual smoke-test record, not a formal automated test suite.
+
+## ⚠️ Limitations and responsible use
+
+- **Experimental forecasts:** LSTM forecasts are model outputs, not reliable guarantees of future market movement.
+- **Recursive forecast uncertainty:** Each forecast step uses earlier predicted values, so uncertainty can accumulate over the forecast horizon.
+- **Historical test metrics:** MAE and RMSE describe performance on the model's held-out historical test period; they do not guarantee future performance.
+- **Ticker-specific artifacts:** A model and its scaler are trained together for a particular ticker. Do not mix artifacts between tickers.
+- **External data dependencies:** Market data and news depend on Yahoo Finance and Google News RSS availability, coverage, and rate limits.
+- **No trading functionality:** The application does not execute trades or connect to brokerage accounts.
+
+## 🔭 Future improvements
+
+- Add automated unit and integration tests.
+- Add a model comparison workflow (for example, LSTM versus baseline and tree-based models).
+- Track reproducible model versions and training configurations.
+- Add more ticker-specific models after validating data quality and performance.
+- Add screenshots and a short product walkthrough to this README.
+- Improve caching, error handling, and model-loading behavior for cloud deployment.
 
 ## 👨‍💻 Author
 
@@ -211,4 +226,4 @@ Use the Python version specified by `.python-version`. TensorFlow can make cloud
 
 ---
 
-If you find this project useful, feel free to explore the code and share feedback.
+If you find this project useful, explore the code and share feedback.
