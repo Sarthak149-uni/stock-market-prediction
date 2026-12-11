@@ -1,11 +1,13 @@
 {
     "ticker": "TCS.NS",
     "sequence_length": 100,
-    "training_rows": 1976,
+    "training_rows": 1977,
     "testing_rows": 495,
-    "epochs_completed": 14,
-    "mae": 145.62847900390625,
-    "rmse": 172.8416227721205,
+    "epochs_completed": 11,
+    "mae": 228.16000366210938,
+    "rmse": 257.3121736092173,
     "data_start": "2016-12-12 00:00:00",
-    "data_end": "2026-12-10 00:00:00"
+    "data_end": "2026-12-11 00:00:00",
+    "test_start_date": "2024-12-12 00:00:00",
+    "test_end_date": "2026-12-11 00:00:00"
 }
