@@ -50,6 +50,32 @@ A Python and Streamlit application for exploring market data, technical indicato
 | Model persistence | Keras model files, joblib, JSON |
 | News | feedparser, Google News RSS |
 
+## 📸 Application Screenshots
+
+### Application Overview
+![Application Overview](assets/screenshots/overview.png)
+
+### Market Dashboard
+![Dashboard](assets/screenshots/dashboard.png)
+
+### Technical Analysis
+![Technical Analysis](assets/screenshots/technical-analysis.png)
+
+### Live Market Chart
+![Live Chart](assets/screenshots/live-chart.png)
+
+### AI Stock Predictions
+![Stock Predictions](assets/screenshots/predictions.png)
+
+### Historical Actual vs Predicted
+![Actual vs Predicted](assets/screenshots/actual-vs-predicted.png)
+
+### Model Evaluation
+![Model Evaluation](assets/screenshots/model-evaluation.png)
+
+### Market News
+![Market News](assets/screenshots/news.png)
+
 ## 🏗️ Architecture
 
 ```mermaid
